@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Combinaciones: Definición y Tipos - Universidad de Antioquia</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Fredoka', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            font-size: 20px;
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            border: 4px solid rgba(255,255,255,0.5);
+            font-size: 1.2rem;
+        }
+        
+        .audio-player {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 25px;
+            padding: 25px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .audio-player::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.3) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+        
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .wave-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            height: 70px;
+        }
+        
+        .wave-bar {
+            width: 10px;
+            background: white;
+            border-radius: 10px;
+            transition: height 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+        
+        .playing .wave-bar {
+            animation: wave 1s ease-in-out infinite;
+        }
+        
+        @keyframes wave {
+            0%, 100% { height: 20%; }
+            50% { height: 100%; }
+        }
+        
+        .play-btn {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            background: white;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.2rem;
+            z-index: 10;
+            position: relative;
+        }
+        
+        .play-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+        }
+        
+        .play-btn:active {
+            transform: scale(0.95);
+        }
+        
+        .progress-container {
+            background: rgba(255,255,255,0.3);
+            height: 15px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 15px;
+            position: relative;
+            z-index: 10;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #fff, #ffecd2);
+            width: 0%;
+            transition: width 0.1s linear;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(255,255,255,0.5);
+        }
+        
+        .concept-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            margin-top: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            border-left: 6px solid;
+            transition: transform 0.3s;
+            font-size: 1.25rem;
+        }
+        
+        .concept-card:hover {
+            transform: translateX(10px);
+        }
+        
+        .general { border-left-color: #667eea; }
+        .sin-rep { border-left-color: #f5576c; }
+        .con-rep { border-left-color: #4facfe; }
+        
+        /* Fórmula con fracción vertical */
+        .formula-container {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px 40px;
+            border-radius: 15px;
+            display: inline-flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 20px 0;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+        
+        .formula-container.blue {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        
+        .fraction {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            vertical-align: middle;
+        }
+        
+        .numerator {
+            border-bottom: 3px solid white;
+            padding: 5px 15px;
+            margin-bottom: 5px;
+            font-size: 1.8rem;
+        }
+        
+        .denominator {
+            padding: 5px 15px;
+            font-size: 1.8rem;
+        }
+        
+        .highlight-text {
+            background: linear-gradient(120deg, #ffeaa7 0%, #fab1a0 100%);
+            padding: 5px 12px;
+            border-radius: 8px;
+            font-weight: 700;
+            color: #2d3436;
+        }
+        
+        .section-icon {
+            font-size: 5rem;
+            animation: float 3s ease-in-out infinite;
+            display: inline-block;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+        
+        .transcription-text {
+            font-size: 1.3rem;
+            line-height: 2;
+            color: #2d3436;
+        }
+        
+        .transcription-text p {
+            margin-bottom: 18px;
+            padding: 15px;
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+        
+        .transcription-text p.active {
+            background: #ffeaa7;
+            transform: scale(1.02);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            font-weight: 700;
+        }
+        
+        .type-badge {
+            display: inline-block;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        
+        .badge-general { background: #667eea; color: white; }
+        .badge-sin { background: #f5576c; color: white; }
+        .badge-con { background: #4facfe; color: white; }
+        
+        .example-box {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 25px 0;
+            border: 3px dashed #dee2e6;
+            font-size: 1.25rem;
+        }
+        
+        .comparison-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 10px;
+        }
+        
+        .comparison-table td {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            vertical-align: top;
+            font-size: 1.2rem;
+        }
+        
+        .comparison-table th {
+            font-size: 1.5rem;
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+        }
+        
+        .th-general { background: #667eea; }
+        .th-sin { background: #f5576c; }
+        .th-con { background: #4facfe; }
+        
+        .voice-select {
+            width: 100%;
+            padding: 18px;
+            border-radius: 10px;
+            border: 2px solid rgba(255,255,255,0.5);
+            background: white;
+            color: #333;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .voice-select:hover {
+            border-color: #667eea;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .voice-select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.3);
+        }
+        
+        .voice-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,255,255,0.3);
+            padding: 10px 18px;
+            border-radius: 20px;
+            font-size: 1.1rem;
+            color: white;
+            margin-top: 10px;
+            font-weight: 600;
+        }
+        
+        .voice-indicator.active {
+            background: #10b981;
+        }
+        
+        /* Header con logo UdeA */
+        .udea-header {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            border: 4px solid #065f46;
+            text-align: center;
+        }
+        
+        .udea-logo-img {
+            max-width: 100%;
+            height: auto;
+            max-height: 180px;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1));
+        }
+        
+        /* Marca de agua */
+        .watermark-section {
+            position: relative;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 25px;
+            padding: 50px 30px;
+            margin-top: 50px;
+            text-align: center;
+            overflow: hidden;
+            border: 3px dashed rgba(255,255,255,0.4);
+        }
+        
+        .watermark-bg {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-10deg);
+            font-size: 5rem;
+            opacity: 0.08;
+            z-index: 1;
+            white-space: nowrap;
+            color: white;
+            font-weight: 900;
+            letter-spacing: 10px;
+        }
+        
+        .watermark-content {
+            position: relative;
+            z-index: 2;
+        }
+        
+        .watermark-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.9;
+        }
+        
+        .watermark-text {
+            color: rgba(255, 255, 255, 0.95);
+            font-size: 1.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin: 15px 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            line-height: 1.4;
+        }
+        
+        h1 { font-size: 4rem !important; }
+        h2 { font-size: 2.5rem !important; }
+        h3 { font-size: 2rem !important; }
+        h4 { font-size: 1.6rem !important; }
+    </style>
+</head>
+<body class="p-4">
+
+    <div class="max-w-5xl mx-auto">
+        
+        <!-- HEADER CON LOGO UDEA -->
+        <div class="udea-header">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/0f/Universidad_de_Antioquia_logo.svg/1200px-Universidad_de_Antioquia_logo.svg.png" 
+                 alt="Universidad de Antioquia - Facultad de Educación" 
+                 class="udea-logo-img">
+        </div>
+
+        <!-- Header del contenido -->
+        <header class="text-center mb-12 pt-8">
+            <div class="section-icon mb-4">🎯</div>
+            <h1 class="font-black text-white mb-6 drop-shadow-lg">
+                Combinaciones
+            </h1>
+            <p class="text-3xl text-white font-bold opacity-90">
+                Aprende los tres conceptos fundamentales con audio interactivo
+            </p>
+        </header>
+
+        <!-- SELECTOR GLOBAL DE VOZ -->
+        <div class="glass-card p-8 mb-8 bg-gradient-to-r from-indigo-600 to-purple-600 border-none">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+                <div class="text-white">
+                    <h3 class="text-3xl font-bold mb-2">🎙️ Configuración de Voz</h3>
+                    <p class="opacity-90 text-xl">Selecciona una voz para todos los reproductores</p>
+                </div>
+                <div class="flex-1 w-full md:w-auto max-w-lg">
+                    <select id="globalVoiceSelect" class="voice-select w-full" onchange="updateGlobalVoice()">
+                        <option value="">🎵 Voz por defecto del sistema</option>
+                        <optgroup label="🇪🇸 Voces en Español" id="spanishVoices">
+                        </optgroup>
+                        <optgroup label="🌐 Otras voces" id="otherVoices">
+                        </optgroup>
+                    </select>
+                    <div class="voice-indicator" id="voiceStatus">
+                        <span>🔊</span>
+                        <span>Usando voz por defecto del sistema</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECCIÓN 1: DEFINICIÓN GENERAL -->
+        <div class="glass-card p-8 mb-8">
+            <div class="flex items-center gap-4 mb-6">
+                <span class="type-badge badge-general">CONCEPTO BÁSICO</span>
+                <h2 class="font-black text-gray-800">¿Qué son las Combinaciones?</h2>
+            </div>
+
+            <!-- Audio Player 1 -->
+            <div class="audio-player mb-6" id="player1">
+                <div class="flex items-center gap-6 relative z-10">
+                    <button class="play-btn" onclick="toggleAudio(1)">
+                        <span id="icon1">▶️</span>
+                    </button>
+                    <div class="flex-1">
+                        <h3 class="text-white font-bold text-2xl mb-3">🎧 Escuchar Definición General</h3>
+                        <div class="wave-container" id="waves1">
+                            <div class="wave-bar" style="height: 20%; animation-delay: 0s"></div>
+                            <div class="wave-bar" style="height: 40%; animation-delay: 0.1s"></div>
+                            <div class="wave-bar" style="height: 60%; animation-delay: 0.2s"></div>
+                            <div class="wave-bar" style="height: 30%; animation-delay: 0.3s"></div>
+                            <div class="wave-bar" style="height: 50%; animation-delay: 0.4s"></div>
+                            <div class="wave-bar" style="height: 35%; animation-delay: 0.5s"></div>
+                            <div class="wave-bar" style="height: 45%; animation-delay: 0.6s"></div>
+                        </div>
+                        <div class="progress-container">
+                            <div class="progress-bar" id="progress1"></div>
+                        </div>
+                        <div class="flex justify-between text-white text-base mt-3 font-bold">
+                            <span id="time1">0:00</span>
+                            <span id="duration1">~1:30</span>
+                        </div>
+                    </div>
+                    <button onclick="stopAudio(1)" class="bg-white/20 hover:bg-white/30 text-white px-6 py-3 rounded-full font-bold transition text-xl">
+                        ⏹️
+                    </button>
+                </div>
+            </div>
+
+            <!-- Contenido -->
+            <div class="concept-card general">
+                <div class="transcription-text" id="trans1">
+                    <p data-index="0">Las <span class="highlight-text">combinaciones</span> son una forma de contar cuántos grupos diferentes podemos formar eligiendo algunas cosas de un montón.</p>
+                    <p data-index="1">Imagina que tienes una caja llena de juguetes. Las combinaciones te ayudan a saber de cuántas maneras puedes agarrar un puñado de ellos.</p>
+                    <p data-index="2">La regla más importante es: <span class="highlight-text">¡el orden no importa!</span> Si eliges primero el carro y luego la pelota, es exactamente lo mismo que elegir primero la pelota y luego el carro.</p>
+                    <p data-index="3">Es como hacer un equipo: da igual quién eliges primero, lo importante es quiénes están en el equipo al final.</p>
+                    <p data-index="4">Las combinaciones se usan en estadística, probabilidades, y en la vida diaria: para formar grupos, repartir cartas, o elegir ingredientes.</p>
+                    <p data-index="5">Existen dos tipos: <span class="highlight-text">sin repetición</span> (cada cosa solo se usa una vez) y <span class="highlight-text">con repetición</span> (puedes usar la misma cosa varias veces).</p>
+                </div>
+            </div>
+
+            <div class="example-box mt-6">
+                <h4 class="font-bold text-gray-700 mb-3">📝 Ejemplo General:</h4>
+                <p class="text-gray-600">Tienes 5 colores diferentes de lápices. Quieres llevar 3 en tu mochila. ¿De cuántas formas puedes elegir cuáles 3 llevar?</p>
+            </div>
+        </div>
+
+        <!-- SECCIÓN 2: COMBINACIONES SIN REPETICIÓN -->
+        <div class="glass-card p-8 mb-8">
+            <div class="flex items-center gap-4 mb-6">
+                <span class="type-badge badge-sin">TIPO 1</span>
+                <h2 class="font-black text-gray-800">Sin Repetición</h2>
+            </div>
+
+            <!-- Audio Player 2 -->
+            <div class="audio-player mb-6" style="background: linear-gradient(135deg, #f5576c 0%, #f093fb 100%);" id="player2">
+                <div class="flex items-center gap-6 relative z-10">
+                    <button class="play-btn" onclick="toggleAudio(2)">
+                        <span id="icon2">▶️</span>
+                    </button>
+                    <div class="flex-1">
+                        <h3 class="text-white font-bold text-2xl mb-3">🎧 Escuchar: Sin Repetición</h3>
+                        <div class="wave-container" id="waves2">
+                            <div class="wave-bar" style="height: 20%; animation-delay: 0s"></div>
+                            <div class="wave-bar" style="height: 40%; animation-delay: 0.1s"></div>
+                            <div class="wave-bar" style="height: 60%; animation-delay: 0.2s"></div>
+                            <div class="wave-bar" style="height: 30%; animation-delay: 0.3s"></div>
+                            <div class="wave-bar" style="height: 50%; animation-delay: 0.4s"></div>
+                            <div class="wave-bar" style="height: 35%; animation-delay: 0.5s"></div>
+                            <div class="wave-bar" style="height: 45%; animation-delay: 0.6s"></div>
+                        </div>
+                        <div class="progress-container">
+                            <div class="progress-bar" id="progress2"></div>
+                        </div>
+                        <div class="flex justify-between text-white text-base mt-3 font-bold">
+                            <span id="time2">0:00</span>
+                            <span id="duration2">~1:45</span>
+                        </div>
+                    </div>
+                    <button onclick="stopAudio(2)" class="bg-white/20 hover:bg-white/30 text-white px-6 py-3 rounded-full font-bold transition text-xl">
+                        ⏹️
+                    </button>
+                </div>
+            </div>
+
+            <!-- Contenido -->
+            <div class="concept-card sin-rep">
+                <div class="transcription-text" id="trans2">
+                    <p data-index="0">Las combinaciones <span class="highlight-text">sin repetición</span> son cuando eliges cosas de un grupo, pero <span class="highlight-text">no puedes elegir la misma cosa dos veces</span>.</p>
+                    <p data-index="1">Es como elegir jugadores para un equipo: cada persona solo puede estar una vez en el equipo. No puedes elegir a Juan dos veces.</p>
+                    <p data-index="2">La fórmula mágica es:</p>
+                    <div class="text-center my-6">
+                        <div class="formula-container">
+                            <span>C(n,r) = </span>
+                            <span class="fraction">
+                                <span class="numerator">n!</span>
+                                <span class="denominator">r!(n-r)!</span>
+                            </span>
+                        </div>
+                    </div>
+                    <p data-index="3">Donde <b>n</b> es el total de cosas que tienes, <b>r</b> es cuántas vas a elegir, y el signo <b>!</b> significa factorial (multiplicar todos los números desde 1 hasta ese número).</p>
+                    <p data-index="4">Por ejemplo: Si tienes 5 libros y quieres llevar 2 de vacaciones. La fórmula te dice que hay 10 formas diferentes de elegir esos 2 libros.</p>
+                    <p data-index="5">Se usan para: formar comités, elegir muestras, repartir cartas, seleccionar equipos... ¡siempre que no se repitan!</p>
+                </div>
+            </div>
+
+            <div class="example-box mt-6 bg-red-50 border-red-200">
+                <h4 class="font-bold text-red-700 mb-3">🎴 Ejemplo Sin Repetición:</h4>
+                <p class="text-gray-700">En una baraja de 52 cartas, ¿de cuántas formas puedes sacar 5 cartas? (No puedes sacar la misma carta dos veces). <br><span class="font-bold text-red-600">Respuesta: 2,598,960 combinaciones</span></p>
+            </div>
+        </div>
+
+        <!-- SECCIÓN 3: COMBINACIONES CON REPETICIÓN -->
+        <div class="glass-card p-8 mb-8">
+            <div class="flex items-center gap-4 mb-6">
+                <span class="type-badge badge-con">TIPO 2</span>
+                <h2 class="font-black text-gray-800">Con Repetición</h2>
+            </div>
+
+            <!-- Audio Player 3 -->
+            <div class="audio-player mb-6" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);" id="player3">
+                <div class="flex items-center gap-6 relative z-10">
+                    <button class="play-btn" onclick="toggleAudio(3)">
+                        <span id="icon3">▶️</span>
+                    </button>
+                    <div class="flex-1">
+                        <h3 class="text-white font-bold text-2xl mb-3">🎧 Escuchar: Con Repetición</h3>
+                        <div class="wave-container" id="waves3">
+                            <div class="wave-bar" style="height: 20%; animation-delay: 0s"></div>
+                            <div class="wave-bar" style="height: 40%; animation-delay: 0.1s"></div>
+                            <div class="wave-bar" style="height: 60%; animation-delay: 0.2s"></div>
+                            <div class="wave-bar" style="height: 30%; animation-delay: 0.3s"></div>
+                            <div class="wave-bar" style="height: 50%; animation-delay: 0.4s"></div>
+                            <div class="wave-bar" style="height: 35%; animation-delay: 0.5s"></div>
+                            <div class="wave-bar" style="height: 45%; animation-delay: 0.6s"></div>
+                        </div>
+                        <div class="progress-container">
+                            <div class="progress-bar" id="progress3"></div>
+                        </div>
+                        <div class="flex justify-between text-white text-base mt-3 font-bold">
+                            <span id="time3">0:00</span>
+                            <span id="duration3">~1:40</span>
+                        </div>
+                    </div>
+                    <button onclick="stopAudio(3)" class="bg-white/20 hover:bg-white/30 text-white px-6 py-3 rounded-full font-bold transition text-xl">
+                        ⏹️
+                    </button>
+                </div>
+            </div>
+
+            <!-- Contenido -->
+            <div class="concept-card con-rep">
+                <div class="transcription-text" id="trans3">
+                    <p data-index="0">Las combinaciones <span class="highlight-text">con repetición</span> son cuando puedes elegir la <span class="highlight-text">misma cosa varias veces</span>.</p>
+                    <p data-index="1">Imagina que tienes 3 sabores de helado y quieres comprar 2 bolas. Puedes elegir: chocolate y vainilla, o ¡dos bolas de chocolate!</p>
+                    <p data-index="2">Aquí sí puedes repetir. Es como si devolvieras lo que elegiste al grupo y pudieras elegirlo otra vez.</p>
+                    <p data-index="3">La fórmula es diferente y se parece más a la de las combinaciones sin repetición, pero con los números cambiados:</p>
+                    <div class="text-center my-6">
+                        <div class="formula-container blue">
+                            <span>CR(n,r) = </span>
+                            <span class="fraction">
+                                <span class="numerator">(n+r-1)!</span>
+                                <span class="denominator">r!(n-1)!</span>
+                            </span>
+                        </div>
+                    </div>
+                    <p data-index="4">Otra forma de escribirla es: <b>C(n+r-1, r)</b>... ¡es como si tuvieras más cosas disponibles!</p>
+                    <p data-index="5">Se usan cuando: compras varios objetos iguales, lanzas dados muchas veces, o eliges ingredientes que puedes repetir.</p>
+                    <p data-index="6">Por ejemplo: ¿De cuántas formas puedes elegir 3 dulces de 5 tipos diferentes? ¡Puedes llevar 3 del mismo tipo si quieres!</p>
+                </div>
+            </div>
+
+            <div class="example-box mt-6 bg-blue-50 border-blue-200">
+                <h4 class="font-bold text-blue-700 mb-3">🍬 Ejemplo Con Repetición:</h4>
+                <p class="text-gray-700">Una máquina expendedora tiene 4 tipos de galletas. Quieres comprar 3 galletas (puedes repetir sabor). <br><span class="font-bold text-blue-600">Respuesta: 20 combinaciones posibles</span></p>
+            </div>
+        </div>
+
+        <!-- TABLA COMPARATIVA -->
+        <div class="glass-card p-8 mb-8">
+            <h2 class="font-black text-center text-gray-800 mb-8">📊 Comparación Rápida</h2>
+            
+            <table class="comparison-table">
+                <tr>
+                    <th class="th-general">General</th>
+                    <th class="th-sin">Sin Repetición</th>
+                    <th class="th-con">Con Repetición</th>
+                </tr>
+                <tr>
+                    <td>
+                        <div class="text-5xl mb-3">🎯</div>
+                        <div class="font-bold text-gray-800 text-xl">Concepto base</div>
+                        <div class="text-gray-600 mt-2">El orden no importa</div>
+                    </td>
+                    <td>
+                        <div class="text-5xl mb-3">🚫</div>
+                        <div class="font-bold text-gray-800 text-xl">No se repite</div>
+                        <div class="text-gray-600 mt-2">Cada elemento es único en el grupo</div>
+                    </td>
+                    <td>
+                        <div class="text-5xl mb-3">✅</div>
+                        <div class="font-bold text-gray-800 text-xl">Sí se repite</div>
+                        <div class="text-gray-600 mt-2">Puedes elegir el mismo varias veces</div>
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="3" class="bg-gray-50">
+                        <div class="font-bold text-gray-700 mb-3 text-xl">Ejemplo práctico:</div>
+                        <div class="grid md:grid-cols-3 gap-4">
+                            <div class="bg-purple-100 p-4 rounded-lg">Elegir 3 colores de 10 disponibles para pintar</div>
+                            <div class="bg-red-100 p-4 rounded-lg">Seleccionar 3 personas de 10 para un equipo (sin repetir)</div>
+                            <div class="bg-blue-100 p-4 rounded-lg">Elegir 3 golosinas de 10 tipos (puedes repetir sabor)</div>
+                        </div>
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- RESUMEN FINAL -->
+        <div class="glass-card p-8 bg-gradient-to-br from-yellow-100 to-orange-100 border-yellow-300">
+            <h2 class="font-black text-center text-gray-800 mb-8">🎓 Resumen Final</h2>
+            <div class="grid md:grid-cols-3 gap-6 text-center">
+                <div class="bg-white p-8 rounded-2xl shadow-lg transform hover:scale-105 transition">
+                    <div class="text-6xl mb-4">📚</div>
+                    <h3 class="font-bold text-2xl text-purple-600 mb-3">Definición</h3>
+                    <p class="text-gray-600 text-lg">Grupos donde el orden no importa</p>
+                </div>
+                <div class="bg-white p-8 rounded-2xl shadow-lg transform hover:scale-105 transition">
+                    <div class="text-6xl mb-4">🔢</div>
+                    <h3 class="font-bold text-2xl text-red-500 mb-3">Sin Repetición</h3>
+                    <div class="text-gray-600 text-sm mb-2">
+                        <span style="display: inline-flex; flex-direction: column; align-items: center; font-size: 1.2rem; color: #333;">
+                            <span style="border-bottom: 2px solid #333; padding: 2px 8px;">n!</span>
+                            <span style="padding: 2px 8px;">r!(n-r)!</span>
+                        </span>
+                    </div>
+                    <p class="text-gray-600">Elementos únicos</p>
+                </div>
+                <div class="bg-white p-8 rounded-2xl shadow-lg transform hover:scale-105 transition">
+                    <div class="text-6xl mb-4">🔄</div>
+                    <h3 class="font-bold text-2xl text-blue-500 mb-3">Con Repetición</h3>
+                    <div class="text-gray-600 text-sm mb-2">
+                        <span style="display: inline-flex; flex-direction: column; align-items: center; font-size: 1.1rem; color: #333;">
+                            <span style="border-bottom: 2px solid #333; padding: 2px 8px;">(n+r-1)!</span>
+                            <span style="padding: 2px 8px;">r!(n-1)!</span>
+                        </span>
+                    </div>
+                    <p class="text-gray-600">Se puede repetir</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- MARCA DE AGUA -->
+        <div class="watermark-section">
+            <div class="watermark-bg">UdeA UdeA UdeA UdeA UdeA</div>
+            <div class="watermark-content">
+                <div class="watermark-icon">📖</div>
+                <div class="watermark-text">Material Educativo del módulo de probabilidad</div>
+                <div class="watermark-text">de estudiantes de la UdeA</div>
+                <div class="watermark-icon">🎓</div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="text-center text-white font-bold text-xl py-10 mt-8">
+            <p>🌟 Material Educativo de Estadística 🌟</p>
+        </footer>
+    </div>
+
+    <script>
+        // Variables para cada reproductor
+        const players = {
+            1: {
+                synth: window.speechSynthesis,
+                utterance: null,
+                isPlaying: false,
+                text: `Las combinaciones son una forma de contar cuántos grupos diferentes podemos formar eligiendo algunas cosas de un montón. 
+                Imagina que tienes una caja llena de juguetes. Las combinaciones te ayudan a saber de cuántas maneras puedes agarrar un puñado de ellos. 
+                La regla más importante es: ¡el orden no importa! Si eliges primero el carro y luego la pelota, es exactamente lo mismo que elegir primero la pelota y luego el carro. 
+                Es como hacer un equipo: da igual quién eliges primero, lo importante es quiénes están en el equipo al final. 
+                Las combinaciones se usan en estadística, probabilidades, y en la vida diaria: para formar grupos, repartir cartas, o elegir ingredientes. 
+                Existen dos tipos: sin repetición, donde cada cosa solo se usa una vez, y con repetición, donde puedes usar la misma cosa varias veces.`,
+                sentences: []
+            },
+            2: {
+                synth: window.speechSynthesis,
+                utterance: null,
+                isPlaying: false,
+                text: `Las combinaciones sin repetición son cuando eliges cosas de un grupo, pero no puedes elegir la misma cosa dos veces. 
+                Es como elegir jugadores para un equipo: cada persona solo puede estar una vez en el equipo. No puedes elegir a Juan dos veces. 
+                La fórmula mágica es: C de n,r igual a n factorial dividido entre r factorial multiplicado por n menos r factorial. 
+                Donde n es el total de cosas que tienes, r es cuántas vas a elegir, y el signo de exclamación significa factorial, que es multiplicar todos los números desde 1 hasta ese número. 
+                Por ejemplo: Si tienes 5 libros y quieres llevar 2 de vacaciones. La fórmula te dice que hay 10 formas diferentes de elegir esos 2 libros. 
+                Se usan para formar comités, elegir muestras, repartir cartas, seleccionar equipos... siempre que no se repitan elementos.`,
+                sentences: []
+            },
+            3: {
+                synth: window.speechSynthesis,
+                utterance: null,
+                isPlaying: false,
+                text: `Las combinaciones con repetición son cuando puedes elegir la misma cosa varias veces. 
+                Imagina que tienes 3 sabores de helado y quieres comprar 2 bolas. Puedes elegir: chocolate y vainilla, o dos bolas de chocolate. 
+                Aquí sí puedes repetir. Es como si devolvieras lo que elegiste al grupo y pudieras elegirlo otra vez. 
+                La fórmula es diferente y se parece más a la de las combinaciones sin repetición, pero con los números cambiados: 
+                C R de n,r igual a n más r menos 1 factorial, dividido entre r factorial multiplicado por n menos 1 factorial. 
+                Otra forma de escribirla es: C de n más r menos 1, r. Es como si tuvieras más cosas disponibles. 
+                Se usan cuando compras varios objetos iguales, lanzas dados muchas veces, o eliges ingredientes que puedes repetir. 
+                Por ejemplo: ¿De cuántas formas puedes elegir 3 dulces de 5 tipos diferentes? Puedes llevar 3 del mismo tipo si quieres.`,
+                sentences: []
+            }
+        };
+
+        let selectedVoice = null;
+        let allVoices = [];
+
+        function splitSentences(playerNum) {
+            const text = players[playerNum].text;
+            players[playerNum].sentences = text.split(/[.!?]+/).filter(s => s.trim().length > 0);
+        }
+
+        [1, 2, 3].forEach(splitSentences);
+
+        function loadVoices() {
+            allVoices = window.speechSynthesis.getVoices();
+            const spanishGroup = document.getElementById('spanishVoices');
+            const otherGroup = document.getElementById('otherVoices');
+            
+            spanishGroup.innerHTML = '';
+            otherGroup.innerHTML = '';
+            
+            allVoices.forEach((voice, index) => {
+                const option = document.createElement('option');
+                option.value = index;
+                option.textContent = `${voice.name} (${voice.lang})`;
+                
+                if (voice.lang.startsWith('es')) {
+                    spanishGroup.appendChild(option);
+                } else {
+                    otherGroup.appendChild(option);
+                }
+            });
+            
+            if (spanishGroup.children.length === 0) {
+                const option = document.createElement('option');
+                option.textContent = 'No se detectaron voces en español';
+                option.disabled = true;
+                spanishGroup.appendChild(option);
+            }
+        }
+
+        if (speechSynthesis.onvoiceschanged !== undefined) {
+            speechSynthesis.onvoiceschanged = loadVoices;
+        }
+        
+        setTimeout(loadVoices, 500);
+        setTimeout(loadVoices, 1500);
+
+        function updateGlobalVoice() {
+            const select = document.getElementById('globalVoiceSelect');
+            const voiceIndex = select.value;
+            const statusIndicator = document.getElementById('voiceStatus');
+            
+            if (voiceIndex === '') {
+                selectedVoice = null;
+                statusIndicator.innerHTML = '<span>🔊</span><span>Usando voz por defecto del sistema</span>';
+                statusIndicator.className = 'voice-indicator';
+            } else {
+                selectedVoice = allVoices[parseInt(voiceIndex)];
+                statusIndicator.innerHTML = `<span>✅</span><span>Voz seleccionada: ${selectedVoice.name}</span>`;
+                statusIndicator.className = 'voice-indicator active';
+            }
+            
+            [1, 2, 3].forEach(num => {
+                if (players[num].isPlaying) {
+                    stopAudio(num);
+                }
+            });
+        }
+
+        function toggleAudio(playerNum) {
+            const player = players[playerNum];
+            
+            if (player.isPlaying) {
+                if (player.synth.paused) {
+                    player.synth.resume();
+                    updateUI(playerNum, true);
+                } else {
+                    player.synth.pause();
+                    updateUI(playerNum, false);
+                }
+            } else {
+                playAudio(playerNum);
+            }
+        }
+
+        function playAudio(playerNum) {
+            const player = players[playerNum];
+            
+            [1, 2, 3].forEach(num => {
+                if (num !== playerNum && players[num].synth.speaking) {
+                    players[num].synth.cancel();
+                    players[num].isPlaying = false;
+                    updateUI(num, false);
+                    resetProgress(num);
+                }
+            });
+
+            if (player.synth.speaking) player.synth.cancel();
+
+            player.utterance = new SpeechSynthesisUtterance(player.text);
+            player.utterance.lang = 'es-ES';
+            player.utterance.rate = 0.9;
+            player.utterance.pitch = 1.1;
+            
+            if (selectedVoice) {
+                player.utterance.voice = selectedVoice;
+            }
+
+            let charIndex = 0;
+            const totalLength = player.text.length;
+
+            player.utterance.onstart = () => {
+                player.isPlaying = true;
+                updateUI(playerNum, true);
+            };
+
+            player.utterance.onend = () => {
+                player.isPlaying = false;
+                updateUI(playerNum, false);
+                resetProgress(playerNum);
+                clearHighlight(playerNum);
+            };
+
+            player.utterance.onboundary = (event) => {
+                const progress = (event.charIndex / totalLength) * 100;
+                document.getElementById(`progress${playerNum}`).style.width = progress + '%';
+                
+                const seconds = Math.floor((event.charIndex / totalLength) * getDuration(playerNum));
+                document.getElementById(`time${playerNum}`).textContent = formatTime(seconds);
+                
+                highlightSentence(playerNum, event.charIndex);
+            };
+
+            player.synth.speak(player.utterance);
+        }
+
+        function stopAudio(playerNum) {
+            const player = players[playerNum];
+            player.synth.cancel();
+            player.isPlaying = false;
+            updateUI(playerNum, false);
+            resetProgress(playerNum);
+            clearHighlight(playerNum);
+        }
+
+        function updateUI(playerNum, playing) {
+            const icon = document.getElementById(`icon${playerNum}`);
+            const waves = document.getElementById(`waves${playerNum}`);
+            
+            if (playing) {
+                icon.textContent = '⏸️';
+                waves.classList.add('playing');
+            } else {
+                icon.textContent = '▶️';
+                waves.classList.remove('playing');
+            }
+        }
+
+        function resetProgress(playerNum) {
+            document.getElementById(`progress${playerNum}`).style.width = '0%';
+            document.getElementById(`time${playerNum}`).textContent = '0:00';
+        }
+
+        function highlightSentence(playerNum, charIndex) {
+            const sentences = players[playerNum].sentences;
+            const transContainer = document.getElementById(`trans${playerNum}`);
+            const paragraphs = transContainer.querySelectorAll('p');
+            
+            let accumulated = 0;
+            for (let i = 0; i < sentences.length; i++) {
+                accumulated += sentences[i].length + 2;
+                if (charIndex < accumulated) {
+                    paragraphs.forEach((p, idx) => {
+                        if (idx === i) {
+                            p.classList.add('active');
+                            p.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                        } else {
+                            p.classList.remove('active');
+                        }
+                    });
+                    break;
+                }
+            }
+        }
+
+        function clearHighlight(playerNum) {
+            const transContainer = document.getElementById(`trans${playerNum}`);
+            const paragraphs = transContainer.querySelectorAll('p');
+            paragraphs.forEach(p => p.classList.remove('active'));
+        }
+
+        function getDuration(playerNum) {
+            const durations = { 1: 90, 2: 105, 3: 100 };
+            return durations[playerNum];
+        }
+
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${mins}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        document.querySelectorAll('.concept-card').forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateX(10px) scale(1.02)';
+            });
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateX(0) scale(1)';
+            });
+        });
+    </script>
+</body>
+</html>
